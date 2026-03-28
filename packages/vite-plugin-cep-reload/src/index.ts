@@ -138,9 +138,12 @@ const RELOAD_ERROR = ${JSON.stringify(RELOAD_ERROR)};
 const SHOULD_LOG = ${JSON.stringify(log)};
 const STATUS_URL = new URL(STATUS_PATH, import.meta.url).href;
 const buildEvalScript = ${createReloadScript.toString()};
-let lastSignature = null;
-let pollTimer = null;
-let pollIntervalMs = ${JSON.stringify(DEFAULT_POLLING_INTERVAL_MS)};
+const CLIENT_STATE_KEY = "__CEP_RELOAD_CLIENT_STATE__";
+const clientState = globalThis[CLIENT_STATE_KEY] ??= {
+  lastSignature: undefined,
+  pollIntervalMs: ${JSON.stringify(DEFAULT_POLLING_INTERVAL_MS)},
+  pollTimer: null,
+};
 
 function logInfo(message, ...args) {
   if (SHOULD_LOG) {
@@ -198,22 +201,26 @@ async function pollCepReload() {
       return;
     }
 
-    if (typeof payload.pollingIntervalMs === "number" && payload.pollingIntervalMs !== pollIntervalMs) {
-      pollIntervalMs = payload.pollingIntervalMs;
+    if (
+      typeof payload.pollingIntervalMs === "number" &&
+      payload.pollingIntervalMs !== clientState.pollingIntervalMs
+    ) {
+      clientState.pollingIntervalMs = payload.pollingIntervalMs;
       startPolling();
     }
 
     if (!payload.signature) {
+      clientState.lastSignature = null;
       return;
     }
 
-    if (!lastSignature) {
-      lastSignature = payload.signature;
+    if (clientState.lastSignature === undefined) {
+      clientState.lastSignature = payload.signature;
       return;
     }
 
-    if (payload.signature !== lastSignature) {
-      lastSignature = payload.signature;
+    if (payload.signature !== clientState.lastSignature) {
+      clientState.lastSignature = payload.signature;
       runCepReload(payload);
     }
   } catch (error) {
@@ -222,25 +229,29 @@ async function pollCepReload() {
 }
 
 function startPolling() {
-  if (pollTimer) {
-    clearInterval(pollTimer);
+  if (clientState.pollTimer) {
+    clearInterval(clientState.pollTimer);
   }
 
-  pollTimer = globalThis.setInterval(pollCepReload, pollIntervalMs);
+  clientState.pollTimer = globalThis.setInterval(pollCepReload, clientState.pollIntervalMs);
+}
+
+if (clientState.pollTimer) {
+  logInfo("CEP reload client already installed.");
+} else {
+  pollCepReload();
+  startPolling();
+  logInfo("CEP reload client connected.");
 }
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
+    if (clientState.pollTimer) {
+      clearInterval(clientState.pollTimer);
+      clientState.pollTimer = null;
     }
   });
-  logInfo("CEP reload client connected.");
 }
-
-pollCepReload();
-startPolling();
 `;
 }
 

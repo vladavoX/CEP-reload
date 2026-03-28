@@ -83,6 +83,10 @@ describe("cepReload", () => {
     const clientModule = createClientModule(true);
 
     expect(clientModule).toContain("STATUS_URL");
+    expect(clientModule).toContain('const CLIENT_STATE_KEY = "__CEP_RELOAD_CLIENT_STATE__"');
+    expect(clientModule).toContain("clientState.lastSignature === undefined");
+    expect(clientModule).toContain("clientState.lastSignature = null;");
+    expect(clientModule).toContain('logInfo("CEP reload client already installed.")');
     expect(clientModule).toContain("pollCepReload");
     expect(clientModule).toContain("window.__adobe_cep__");
     expect(clientModule).toContain("new CSInterfaceCtor()");

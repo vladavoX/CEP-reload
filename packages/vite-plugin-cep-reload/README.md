@@ -31,7 +31,7 @@ npm install -D vite-plugin-cep-reload
 
 ## Usage
 
-Most CEP panels should use both steps:
+Most CEP panels that load a local extension HTML should use both steps:
 
 1. Register the plugin in `vite.config.ts`.
 2. Import `virtual:cep-reload/client` in the panel entry module that is loaded by the CEP panel.
@@ -72,6 +72,8 @@ In that setup:
 ### Config-only setup
 
 If your app uses a normal Vite-served HTML entry, the plugin can inject the client automatically and the manual import is optional.
+
+Do not rely on config-only setup when Adobe is loading the panel's local extension HTML. In that CEP mode, the manual `virtual:cep-reload/client` import is required because Vite never gets a chance to transform the HTML file that the host opens.
 
 ## Options
 
