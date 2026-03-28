@@ -1,7 +1,7 @@
 {
   "name": "vite-plugin-cep-reload",
-  "version": "0.0.0",
-  "description": "A starter for creating a TypeScript package.",
+  "version": "0.1.0",
+  "description": "Dev-only Vite plugin for reloading CEP ExtendScript bundles without restarting the CEP panel.",
   "homepage": "https://github.com/author/library#readme",
   "bugs": {
     "url": "https://github.com/author/library/issues"
@@ -35,6 +35,10 @@
     "@typescript/native-preview": "7.0.0-dev.20260316.1",
     "bumpp": "^11.0.1",
     "typescript": "^5.9.3",
+    "vite": "^8.0.3",
     "vite-plus": "^0.1.11"
+  },
+  "peerDependencies": {
+    "vite": ">=3"
   }
 }
