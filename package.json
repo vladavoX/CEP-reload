@@ -9,6 +9,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
+    "oxlint": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {

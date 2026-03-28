@@ -10,6 +10,7 @@
     "preview": "vp preview"
   },
   "devDependencies": {
+    "oxlint": "catalog:",
     "typescript": "~5.9.3",
     "vite": "catalog:",
     "vite-plus": "catalog:"

@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    oxlint:
+      specifier: ^1.57.0
+      version: 1.57.0
     vite-plus:
       specifier: latest
       version: 0.1.14
@@ -18,12 +21,18 @@ importers:
 
   .:
     devDependencies:
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.57.0(oxlint-tsgolint@0.17.3)
       vite-plus:
         specifier: 'catalog:'
         version: 0.1.14(@types/node@25.5.0)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.3(@types/node@25.5.0)(jiti@2.6.1)(yaml@2.8.3))(yaml@2.8.3)
 
   examples/vite-cep-plugin:
     devDependencies:
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.57.0(oxlint-tsgolint@0.17.3)
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
