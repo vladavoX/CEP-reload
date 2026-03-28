@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "ready": "vp fmt && vp lint && vp run test -r && vp run build -r",
-    "dev": "vp run website#dev",
+    "dev": "vp run vite-cep-plugin#dev",
     "prepare": "vp config"
   },
   "devDependencies": {
+    "oxlint": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {

@@ -2,15 +2,18 @@ packages:
   - apps/*
   - packages/*
   - tools/*
-
-catalogMode: prefer
+  - examples/*
 
 catalog:
   "@types/node": ^24
+  oxfmt: ^0.42.0
+  oxlint: ^1.57.0
   typescript: ^5
   vite: npm:@voidzero-dev/vite-plus-core@latest
-  vitest: npm:@voidzero-dev/vite-plus-test@latest
   vite-plus: latest
+  vitest: npm:@voidzero-dev/vite-plus-test@latest
+
+catalogMode: prefer
 overrides:
   vite: "catalog:"
   vitest: "catalog:"
