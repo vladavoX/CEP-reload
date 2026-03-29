@@ -76,13 +76,19 @@ export function cepReload(options: CepReloadOptions): Plugin {
       // Non-blocking startup check: warn if the watched file doesn't exist yet.
       // Does not throw — in the built-host workflow the file may not exist until
       // the first build completes.
-      getFileSignature(activeOptions.scriptPath).then((signature) => {
-        if (signature === null) {
+      getFileSignature(activeOptions.scriptPath)
+        .then((signature) => {
+          if (signature === null) {
+            server.config.logger.warn(
+              `[cep-reload] scriptPath does not exist: ${activeOptions.scriptPath}`,
+            );
+          }
+        })
+        .catch((error: unknown) => {
           server.config.logger.warn(
-            `[cep-reload] scriptPath does not exist: ${activeOptions.scriptPath}`,
+            `[cep-reload] Could not read scriptPath: ${error instanceof Error ? error.message : String(error)}`,
           );
-        }
-      });
+        });
 
       server.middlewares.use(STATUS_PATH, async (_request, response) => {
         try {

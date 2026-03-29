@@ -1,6 +1,6 @@
 import path from "node:path";
 import { promises as fs } from "node:fs";
-import { describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import {
   cepReload,
   createClientModule,
@@ -16,6 +16,9 @@ vi.mock("node:fs", () => ({
 }));
 
 describe("cepReload", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
   test("builds an ExtendScript reload snippet with an optional bootstrap", () => {
     const snippet = createReloadScript("C:\\Users\\vox\\plugin\\host.jsx", "__cepReloadBootstrap");
 
@@ -194,5 +197,23 @@ describe("cepReload", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(warnSpy).not.toHaveBeenCalledWith(expect.stringContaining("scriptPath does not exist"));
+  });
+
+  test("warns at startup when scriptPath cannot be read", async () => {
+    vi.mocked(fs.stat).mockRejectedValue(new Error("EACCES: permission denied"));
+
+    const plugin = cepReload({ scriptPath: "host/index.jsx" });
+    const warnSpy = vi.fn();
+    const mockServer = {
+      config: { logger: { info: vi.fn(), warn: warnSpy } },
+      middlewares: { use: vi.fn() },
+    };
+
+    (plugin.configResolved as any)({ root: "/workspace" } as any);
+    (plugin.configureServer as any)(mockServer);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Could not read scriptPath"));
   });
 });
