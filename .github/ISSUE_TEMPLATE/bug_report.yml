@@ -1,0 +1,94 @@
+name: Bug report
+description: Report a defect in the CEP reload workflow, plugin behavior, docs, or examples.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for incorrect behavior, regressions, crashes, broken examples, or host-specific reload issues.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the bug and the actual impact.
+      placeholder: Saving the host bundle no longer triggers a CEP reload in After Effects 25.0.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: List the exact steps needed to reproduce the issue.
+      placeholder: |
+        1. Run `vp install`
+        2. Run `vp run dev`
+        3. Open the CEP panel in After Effects
+        4. Edit `src/host/index.ts`
+        5. Save and observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: The panel should re-evaluate the updated host script without reopening the extension.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      placeholder: The panel stays open, but the updated host code is not applied until the extension is reopened.
+    validations:
+      required: true
+  - type: input
+    id: adobe-host
+    attributes:
+      label: Adobe host and version
+      description: Required for CEP compatibility issues.
+      placeholder: After Effects 25.1
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15.4 / Windows 11
+    validations:
+      required: true
+  - type: input
+    id: cep-version
+    attributes:
+      label: CEP version
+      description: If known.
+      placeholder: CEP 11
+  - type: dropdown
+    id: affected-area
+    attributes:
+      label: Affected area
+      options:
+        - packages/vite-plugin-cep-reload
+        - examples/vite-cep-plugin
+        - examples/vite-cep-plugin-built-host
+        - documentation
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots, or error output
+      description: Paste relevant terminal output, devtools logs, or screenshots.
+      render: text
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment details
+      description: Include Node version, package manager state, branch-specific notes, or anything else relevant.
+      placeholder: |
+        - Node:
+        - `vp --version`:
+        - Install state:
+        - Additional context:

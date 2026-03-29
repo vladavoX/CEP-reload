@@ -1,0 +1,57 @@
+name: Feature request
+description: Propose an improvement to the CEP reload workflow, examples, or docs.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for new capabilities, API improvements, example ideas, or documentation enhancements.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the limitation or workflow gap.
+      placeholder: I need a documented way to support a non-Vite host build pipeline without reimplementing the reload client.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Explain the change you want to see.
+      placeholder: Add a second plugin entry point for prebuilt host bundles plus an example for Premiere Pro.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Mention workarounds or other approaches you evaluated.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Explain who benefits and how.
+      placeholder: This would make it easier to adopt the plugin in existing CEP projects that already compile host code separately.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - packages/vite-plugin-cep-reload
+        - examples
+        - documentation
+        - repo tooling
+        - other
+    validations:
+      required: true
+  - type: input
+    id: adobe-host
+    attributes:
+      label: Adobe host target
+      description: If the request is host-specific.
+      placeholder: After Effects / Premiere Pro / Photoshop
