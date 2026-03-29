@@ -2,6 +2,14 @@
 
 Dev-only Vite plugin for reloading CEP ExtendScript bundles without restarting the CEP panel window.
 
+The goal is to make the CEP development loop tolerable: save your ExtendScript bundle, let the panel detect the change, and see updated host-side behavior without closing and reopening the extension.
+
+## Status
+
+This plugin has only been tested in After Effects so far.
+
+It is intended to work for CEP hosts more generally, but I do not currently have a reliable way to verify behavior in other Adobe apps. If you test it in Premiere Pro, Photoshop, Illustrator, Media Encoder, or another CEP host, reports and PRs are useful.
+
 ## What it does
 
 This plugin serves the current signature of a CEP ExtendScript `.jsx` file from the Vite dev server. A small client runtime inside the CEP panel polls that endpoint and, when the file changes, calls `CSInterface.evalScript(...)` with:
@@ -21,7 +29,7 @@ If your CEP panel loads a local `index.html` from the extension folder and only 
 - Works with Vite panel apps, including CEP setups that use Vite+ as the local toolchain
 - Does not bundle or transpile ExtendScript
 - Assumes your CEP host script exists at a stable path during development
-- Targets CEP hosts in general, tested package logic locally and intended for hosts like After Effects
+- Designed for CEP hosts in general, but currently verified only in After Effects
 
 ## Installation
 
@@ -58,6 +66,13 @@ import "virtual:cep-reload/client";
 ```
 
 Add that import near the top of your panel entry file, for example `src/main.ts`.
+
+With that setup in place, the normal loop is:
+
+1. Save the ExtendScript output file referenced by `scriptPath`.
+2. Let the CEP client notice the changed signature from the Vite dev server.
+3. Re-run the host script through `CSInterface.evalScript(...)`.
+4. Keep the CEP panel open while iterating.
 
 ### Why the manual import is usually required in CEP
 
@@ -136,3 +151,4 @@ function __cepReloadBootstrap() {
 - Only one ExtendScript output file is supported in `0.1.0`.
 - This package does not manage production CEP builds or manifest installation.
 - Polling is intentionally simple and favors dev reliability over instant sub-100ms response time.
+- Behavior outside After Effects is not yet well validated.
