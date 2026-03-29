@@ -123,6 +123,20 @@ describe("cepReload", () => {
     );
   });
 
+  test("client module validates required fields in status response", () => {
+    const clientModule = createClientModule(true);
+    // Must check pollingIntervalMs is a positive number
+    expect(clientModule).toContain('typeof payload.pollingIntervalMs !== "number"');
+    expect(clientModule).toContain("payload.pollingIntervalMs <= 0");
+    // Must check scriptPath is a non-empty string
+    expect(clientModule).toContain('typeof payload.scriptPath !== "string"');
+    expect(clientModule).toContain("!payload.scriptPath");
+    // Must check signature is string or null
+    expect(clientModule).toContain('typeof payload.signature !== "string"');
+    // Must warn and bail on invalid payload
+    expect(clientModule).toContain('"Received malformed payload from status endpoint:"');
+  });
+
   test("exposes a dev-only plugin with virtual client hooks", () => {
     const plugin = cepReload({
       scriptPath: "host/index.jsx",

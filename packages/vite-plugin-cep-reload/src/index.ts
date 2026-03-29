@@ -206,6 +206,17 @@ async function pollCepReload() {
     }
 
     if (
+      typeof payload.pollingIntervalMs !== "number" ||
+      payload.pollingIntervalMs <= 0 ||
+      typeof payload.scriptPath !== "string" ||
+      !payload.scriptPath ||
+      (payload.signature !== null && typeof payload.signature !== "string")
+    ) {
+      logWarn("Received malformed payload from status endpoint:", payload);
+      return;
+    }
+
+    if (
       typeof payload.pollingIntervalMs === "number" &&
       payload.pollingIntervalMs !== clientState.pollingIntervalMs
     ) {
