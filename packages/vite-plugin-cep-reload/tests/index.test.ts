@@ -105,6 +105,14 @@ describe("cepReload", () => {
     ).toThrow('"bootstrap" must be a global function reference');
   });
 
+  test("logWarn respects the log:false flag", () => {
+    const clientModule = createClientModule(false);
+    // logWarn must have the same SHOULD_LOG guard as logInfo
+    expect(clientModule).toContain(
+      "function logWarn(message, ...args) {\n  if (!SHOULD_LOG) return;",
+    );
+  });
+
   test("exposes a dev-only plugin with virtual client hooks", () => {
     const plugin = cepReload({
       scriptPath: "host/index.jsx",

@@ -152,6 +152,7 @@ function logInfo(message, ...args) {
 }
 
 function logWarn(message, ...args) {
+  if (!SHOULD_LOG) return;
   console.warn("[cep-reload]", message, ...args);
 }
 
