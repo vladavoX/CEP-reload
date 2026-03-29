@@ -1,5 +1,6 @@
 import path from "node:path";
-import { describe, expect, test } from "vite-plus/test";
+import { promises as fs } from "node:fs";
+import { describe, expect, test, vi } from "vite-plus/test";
 import {
   cepReload,
   createClientModule,
@@ -7,6 +8,12 @@ import {
   createReloadScript,
   resolveOptions,
 } from "../src/index.ts";
+
+vi.mock("node:fs", () => ({
+  promises: {
+    stat: vi.fn(),
+  },
+}));
 
 describe("cepReload", () => {
   test("builds an ExtendScript reload snippet with an optional bootstrap", () => {
@@ -148,5 +155,44 @@ describe("cepReload", () => {
     expect(plugin.resolveId).toBeTruthy();
     expect(plugin.transformIndexHtml).toBeTruthy();
     expect(plugin.configureServer).toBeTruthy();
+  });
+
+  test("warns at startup when scriptPath does not exist", async () => {
+    vi.mocked(fs.stat).mockRejectedValue(
+      Object.assign(new Error("ENOENT: no such file or directory"), { code: "ENOENT" }),
+    );
+
+    const plugin = cepReload({ scriptPath: "host/index.jsx" });
+    const warnSpy = vi.fn();
+    const mockServer = {
+      config: { logger: { info: vi.fn(), warn: warnSpy } },
+      middlewares: { use: vi.fn() },
+    };
+
+    (plugin.configResolved as any)({ root: "/workspace" } as any);
+    (plugin.configureServer as any)(mockServer);
+
+    // Flush the async startup check
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("scriptPath does not exist"));
+  });
+
+  test("does not warn at startup when scriptPath exists", async () => {
+    vi.mocked(fs.stat).mockResolvedValue({ mtimeMs: 1000, size: 512 } as any);
+
+    const plugin = cepReload({ scriptPath: "host/index.jsx" });
+    const warnSpy = vi.fn();
+    const mockServer = {
+      config: { logger: { info: vi.fn(), warn: warnSpy } },
+      middlewares: { use: vi.fn() },
+    };
+
+    (plugin.configResolved as any)({ root: "/workspace" } as any);
+    (plugin.configureServer as any)(mockServer);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(warnSpy).not.toHaveBeenCalledWith(expect.stringContaining("scriptPath does not exist"));
   });
 });
