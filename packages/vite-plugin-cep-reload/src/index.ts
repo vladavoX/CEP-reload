@@ -141,7 +141,7 @@ const buildEvalScript = ${createReloadScript.toString()};
 const CLIENT_STATE_KEY = "__CEP_RELOAD_CLIENT_STATE__";
 const clientState = globalThis[CLIENT_STATE_KEY] ??= {
   lastSignature: undefined,
-  pollIntervalMs: ${JSON.stringify(DEFAULT_POLLING_INTERVAL_MS)},
+  pollingIntervalMs: ${JSON.stringify(DEFAULT_POLLING_INTERVAL_MS)},
   pollTimer: null,
 };
 
@@ -243,7 +243,7 @@ function startPolling() {
     clearInterval(clientState.pollTimer);
   }
 
-  clientState.pollTimer = globalThis.setInterval(pollCepReload, clientState.pollIntervalMs);
+  clientState.pollTimer = globalThis.setInterval(pollCepReload, clientState.pollingIntervalMs);
 }
 
 if (clientState.pollTimer) {
