@@ -1,0 +1,21 @@
+{
+  "name": "vite-cep-plugin-built-host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:panel": "vp dev",
+    "dev:host": "node scripts/watch-host.mjs",
+    "build": "node scripts/build-host.mjs && vp build",
+    "build:host": "node scripts/build-host.mjs",
+    "check": "vp check",
+    "preview": "vp preview"
+  },
+  "devDependencies": {
+    "oxlint": "catalog:",
+    "typescript": "~5.9.3",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

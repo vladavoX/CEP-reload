@@ -23,6 +23,7 @@ This is not true HMR for ExtendScript modules. It is a practical reload workflow
 
 - [`packages/vite-plugin-cep-reload`](/Users/vox/Desktop/vlada/CEP-reload/packages/vite-plugin-cep-reload): dev-only Vite plugin for reloading CEP ExtendScript bundles on change
 - [`examples/vite-cep-plugin`](/Users/vox/Desktop/vlada/CEP-reload/examples/vite-cep-plugin): example app showing the Vite integration
+- [`examples/vite-cep-plugin-built-host`](/Users/vox/Desktop/vlada/CEP-reload/examples/vite-cep-plugin-built-host): example app showing a CEP host source file transformed into a watched `dist/host/index.jsx` bundle before reload
 
 Right now only the Vite plugin exists.
 
@@ -50,11 +51,20 @@ Install dependencies:
 vp install
 ```
 
-Run the example app in development:
+Run the basic example app in development:
 
 ```bash
 vp run dev
 ```
+
+Run the built-host example in development:
+
+```bash
+cd examples/vite-cep-plugin-built-host
+vp run dev
+```
+
+The built-host example demonstrates the generated-bundle workflow directly: edit `src/host/index.ts`, let the watcher rebuild `dist/host/index.jsx`, and the CEP reload client will re-evaluate that output file.
 
 Run the full ready/check flow:
 
