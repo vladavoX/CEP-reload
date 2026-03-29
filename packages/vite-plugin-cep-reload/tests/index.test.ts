@@ -105,6 +105,16 @@ describe("cepReload", () => {
     ).toThrow('"bootstrap" must be a global function reference');
   });
 
+  test("client module aborts fetch after 5 seconds", () => {
+    const clientModule = createClientModule(true);
+    expect(clientModule).toContain("new AbortController()");
+    expect(clientModule).toContain("controller.abort()");
+    expect(clientModule).toContain("signal: controller.signal");
+    expect(clientModule).toContain("5000");
+    expect(clientModule).toContain("globalThis.clearTimeout(timeoutId)");
+    expect(clientModule).toContain('"AbortError"');
+  });
+
   test("logWarn respects the log:false flag", () => {
     const clientModule = createClientModule(false);
     // logWarn must have the same SHOULD_LOG guard as logInfo

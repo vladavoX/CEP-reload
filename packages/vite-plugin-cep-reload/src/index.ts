@@ -184,12 +184,15 @@ function runCepReload(payload) {
 }
 
 async function pollCepReload() {
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetch(STATUS_URL, {
       cache: "no-store",
       headers: {
         accept: "application/json",
       },
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -225,7 +228,13 @@ async function pollCepReload() {
       runCepReload(payload);
     }
   } catch (error) {
-    logWarn("Status polling failed:", error);
+    if (error instanceof Error && error.name === "AbortError") {
+      logWarn("Status request timed out.");
+    } else {
+      logWarn("Status polling failed:", error);
+    }
+  } finally {
+    globalThis.clearTimeout(timeoutId);
   }
 }
 
