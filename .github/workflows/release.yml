@@ -54,5 +54,4 @@ jobs:
       - name: Publish package to npm
         run: |
           cd "${{ steps.pkg.outputs.dir }}"
-          vp pack
-          npm publish ./*.tgz --access public
+          npm publish --access public
