@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*@v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. vite-plugin-cep-reload@v1.2.3)"
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          cache: true
+
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+
+      - name: Run checks
+        run: vp run check -r
+
+      - name: Run tests
+        run: vp run test -r
+
+      - name: Resolve package from tag
+        id: pkg
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          PKG="${TAG%@v*}"
+          echo "name=$PKG" >> "$GITHUB_OUTPUT"
+          echo "dir=packages/$PKG" >> "$GITHUB_OUTPUT"
+
+      - name: Build package
+        run: vp run build --filter "${{ steps.pkg.outputs.name }}"
+
+      - name: Publish package to npm
+        run: |
+          cd "${{ steps.pkg.outputs.dir }}"
+          vp pack
+          npm publish ./*.tgz --access public
